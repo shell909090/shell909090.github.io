@@ -4,7 +4,7 @@
     <title>python源码解析读书笔记（一）——内置对象 // Shell&#39;s Home</title>
     <link rel="shortcut icon" href="/favicon.ico" />
     <meta charset="utf-8" />
-    <meta name="generator" content="Hugo 0.166.0">
+    <meta name="generator" content="Hugo 0.170.1">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="Shell Xu" />
     <meta name="description" content="" />
@@ -54,7 +54,40 @@ True
 4.字符串对象复用和缓存
 &gt;&gt;&gt; c = ‘qazwsxedcrfvt’
 &gt;&gt;&gt; c &#43;= ‘gbyhnujmikolp’
-&gt;&gt;&gt; a = ‘qazwsxedcrfvtgbyhnujmikolp’">
+&gt;&gt;&gt; a = ‘qazwsxedcrfvtgbyhnujmikolp’
+&gt;&gt;&gt; id(a) == id(c)
+False
+&gt;&gt;&gt; a = ‘abc’
+&gt;&gt;&gt; b = ‘def’
+&gt;&gt;&gt; c = ‘abc’
+&gt;&gt;&gt; id(a) == id(c)
+True
+&gt;&gt;&gt; b = ‘abcde’
+&gt;&gt;&gt; id(b[1]) == id(c[1])
+True
+缓存原理同上，对于长度为0, 1的小字符串，永久缓存。
+\
+5.free_list对象缓存的机制
+每个类别有自己的free_list对象，用于缓存已经被销毁的对象。目前尚不清楚GC是否会定时释放这部分内存，但是python在对象引用到0时是不释放对象的，而且多数情况下表现为内存泄漏。而且多种对象的free_list不能互相通用，继承子类也不适用。
+\
+6.list对象的行为
+list对象用一种vector等同的方法处理对象池。因此随机插入（尤其是头部插入）一个对象超长队列会引发大量的内存复制行为。
+\
+7.dict对象的索引方案
+dict对象的索引方案使用的是哈希表，而且是开放地址法的哈希表。当装载率达到一定规模后，会新申请一块内存，将有效数据复制过去。最小的表空间为8个对象，当装载率超过2/3时，会扩大规模到当前active的4倍（超过50000个对象为2倍）。目前为止，在对象被删除后，其表空间并不释放。因此曾经增长的非常大的dict对象，可以定期复制以回收空间。
+\
+8.dict的用法注释
+从序列中移除重复对象
+dict.fromkeys(seqn).keys()
+计算序列中元素出现次数
+for e in seqn: d[e] = d.get(e,0) &#43; 1
+词典中移除大量元素
+d = dict([(k, v) for k, v in d.items() if k != xxx])
+词典中访问可能不存在的元素（当不存在的风险高于5%时）
+o = d.get(k, default)
+词典中访问可能不存在的元素（当不存在的风险低于5%时）
+try: o = d[k]
+except KeyError: o = default">
 
     <meta property="og:url" content="//blog.shell909090.org/blog/archives/1756/">
 	<meta property="og:site_name" content="Shell&#39;s Home">
@@ -84,7 +117,40 @@ True
 4.字符串对象复用和缓存
 &gt;&gt;&gt; c = ‘qazwsxedcrfvt’
 &gt;&gt;&gt; c &#43;= ‘gbyhnujmikolp’
-&gt;&gt;&gt; a = ‘qazwsxedcrfvtgbyhnujmikolp’">
+&gt;&gt;&gt; a = ‘qazwsxedcrfvtgbyhnujmikolp’
+&gt;&gt;&gt; id(a) == id(c)
+False
+&gt;&gt;&gt; a = ‘abc’
+&gt;&gt;&gt; b = ‘def’
+&gt;&gt;&gt; c = ‘abc’
+&gt;&gt;&gt; id(a) == id(c)
+True
+&gt;&gt;&gt; b = ‘abcde’
+&gt;&gt;&gt; id(b[1]) == id(c[1])
+True
+缓存原理同上，对于长度为0, 1的小字符串，永久缓存。
+\
+5.free_list对象缓存的机制
+每个类别有自己的free_list对象，用于缓存已经被销毁的对象。目前尚不清楚GC是否会定时释放这部分内存，但是python在对象引用到0时是不释放对象的，而且多数情况下表现为内存泄漏。而且多种对象的free_list不能互相通用，继承子类也不适用。
+\
+6.list对象的行为
+list对象用一种vector等同的方法处理对象池。因此随机插入（尤其是头部插入）一个对象超长队列会引发大量的内存复制行为。
+\
+7.dict对象的索引方案
+dict对象的索引方案使用的是哈希表，而且是开放地址法的哈希表。当装载率达到一定规模后，会新申请一块内存，将有效数据复制过去。最小的表空间为8个对象，当装载率超过2/3时，会扩大规模到当前active的4倍（超过50000个对象为2倍）。目前为止，在对象被删除后，其表空间并不释放。因此曾经增长的非常大的dict对象，可以定期复制以回收空间。
+\
+8.dict的用法注释
+从序列中移除重复对象
+dict.fromkeys(seqn).keys()
+计算序列中元素出现次数
+for e in seqn: d[e] = d.get(e,0) &#43; 1
+词典中移除大量元素
+d = dict([(k, v) for k, v in d.items() if k != xxx])
+词典中访问可能不存在的元素（当不存在的风险高于5%时）
+o = d.get(k, default)
+词典中访问可能不存在的元素（当不存在的风险低于5%时）
+try: o = d[k]
+except KeyError: o = default">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
 		<meta property="article:section" content="blog">
