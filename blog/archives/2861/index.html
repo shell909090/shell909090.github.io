@@ -4,7 +4,7 @@
     <title>密码学基本原理 // Shell&#39;s Home</title>
     <link rel="shortcut icon" href="/favicon.ico" />
     <meta charset="utf-8" />
-    <meta name="generator" content="Hugo 0.170.1">
+    <meta name="generator" content="Hugo 0.171.1">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="Shell Xu" />
     <meta name="description" content="" />
@@ -271,7 +271,7 @@ HMAC签署算法 HMAC算法是对称签署中最著名的一个系列，HMAC不�
 <li>第三方可以看到 p、g、pa、pb、但无法推算出 a 与 b ，因此也无法推算 k。</li>
 </ul>
 <h1 id="rsa系列算法">RSA系列算法</h1>
-<p><a href="https://en.wikipedia.org/wiki/RSA_(cryptosystem)">RSA</a>是非对称密码算法中最著名的一项。这个算法包含了以下功能。</p>
+<p><a href="https://en.wikipedia.org/wiki/RSA_%28cryptosystem%29">RSA</a>是非对称密码算法中最著名的一项。这个算法包含了以下功能。</p>
 <ol>
 <li>生成算法G。</li>
 <li>加密算法E。</li>
@@ -355,7 +355,7 @@ m = 588^17 mod 3233 = 65
 <h2 id="安全实践">安全实践</h2>
 <p>ECC系列的密码长度非常短，同时，算法量要比RSA低非常多。一般来说ECC的密钥是攻击量的一倍。例如攻击量是2^80(这是一个常见的值)，那么密钥长度最低需要160。NIST的推荐值是用224，合28bytes。具体可以查看<a href="https://www.keylength.com/en/compare/">这里</a>。</p>
 <h1 id="最佳实践-5">最佳实践</h1>
-<p>密码学里一个很反直觉的东西就是，千万不要因为标准库慢就自己实现。标准库中很多算法都是常数时间算法。具体可以看看<a href="https://en.wikipedia.org/wiki/Timing_attack">时间攻击</a>和<a href="https://en.wikipedia.org/wiki/Side-channel_attack">侧信道攻击</a>这两种脑洞大开的东西去。包括安全界赫赫有名的<a href="https://en.wikipedia.org/wiki/Meltdown_(security_vulnerability)">Meltdown</a>，也是一种侧信道攻击。请在理解原理的基础上，务必使用强大可靠的开源库(注意开源是一个必要条件)。</p>
+<p>密码学里一个很反直觉的东西就是，千万不要因为标准库慢就自己实现。标准库中很多算法都是常数时间算法。具体可以看看<a href="https://en.wikipedia.org/wiki/Timing_attack">时间攻击</a>和<a href="https://en.wikipedia.org/wiki/Side-channel_attack">侧信道攻击</a>这两种脑洞大开的东西去。包括安全界赫赫有名的<a href="https://en.wikipedia.org/wiki/Meltdown_%28security_vulnerability%29">Meltdown</a>，也是一种侧信道攻击。请在理解原理的基础上，务必使用强大可靠的开源库(注意开源是一个必要条件)。</p>
 <h2 id="random">random</h2>
 <p>随机数关系到整个系统的安全，请不要随意处理。尤其是不要拿time作为seed设定一下random然后就施施然用了。很多时候random被调用的时刻是固定的，可以被回朔到1-2秒的范围内。time的精度在10^-3到10^-6这个量级上。综合起来可以知道，对随机数进行穷举攻击的开销最高只有2E6而已。这个量级甚至不能作为有效的阻碍。</p>
 <p>要获得随机数，比较合理的方法是使用/dev/random和/dev/urandom，以及getrandom调用。/dev/random和urandom的区别在于，random会返回随机数，而urandom返回伪随机数(准确的说，在新版内核上，生成函数是chacha20)。因此random会因为耗尽而阻塞，urandom不会。不知为何，<a href="https://www.cnblogs.com/windydays/p/2015_modern_crypto_practice.html">这份指南</a>推荐大家避开random。</p>

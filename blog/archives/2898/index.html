@@ -4,7 +4,7 @@
     <title>202612抗量子密码体系迁移指南 // Shell&#39;s Home</title>
     <link rel="shortcut icon" href="/favicon.ico" />
     <meta charset="utf-8" />
-    <meta name="generator" content="Hugo 0.170.1">
+    <meta name="generator" content="Hugo 0.171.1">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="Shell Xu" />
     <meta name="description" content="" />
@@ -29,13 +29,15 @@
     
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="202612抗量子密码体系迁移指南">
-	<meta name="twitter:description" content="指导方针 一动不如一静。先等一等，让子弹飞一阵。万一只是搞个大新闻呢？ 先开交换，认证可以等一等。算法突破再急，全部公钥换一遍肯定是来得及的。交换不能等，不然可能被人先录再解。 现在最大威胁是AI，不是QC。所以有个坑是，如果PQC比ECC死的还快呢？所以别学NIST，搞什么单押方案。搞不清就一律混合方案。 P-384和RSA-4096还能顶一阵，更别着急。 ssh 交换：mlkem768x25519-sha256 或 sntrup761x25519-sha512，需要OpenSSH 9.9。 认证：mldsa44-ed25519，最低需要OpenSSH 10.4，默认需要OpenSSH 10.6。Debian只有10.0。 验证：ssh -vv -S none -o BatchMode=yes server true 2&gt;&amp;1 | grep -E &#39;KEX algorithms:|kex: algorithm:&#39; 备注：mldsa44-ed25519的key有的时候不好往ssh-agent里丢，当然也可能是KeePassXC的错。 ssl 交换：TLS1.3的kex默认启用X25519MLKEM768。OpenSSL 3.5开始支持。 CA：OpenSSL 3.5已经支持ML-DSA。但是目前公有PKI体系里，没有供应商能实际跑通PQC证书。 建议：CA只能等。 gpg 签署：目前只有RSA-4096可靠。 加密：换age。 tips：age的recipients可以写到gpg的notes里去。 age 加密：建议用yubikey，走fido2。需要插件。 recovery：建议mlkem768-x25519。需要1.3.0。 recipients：上下两行，上面两套的公钥一行一个。 用法：recipients加密，不需要私钥/fido2。平时走yubikey，很难复制私钥。yubikey损坏用冷备份的mlkem768-x25519。两套都抗QC。 例子：
+	<meta name="twitter:description" content="指导方针 一动不如一静。先等一等，让子弹飞一阵。万一只是搞个大新闻呢？ 先开交换，认证可以等一等。算法突破再急，全部公钥换一遍肯定是来得及的。交换不能等，不然可能被人先录再解。 现在最大威胁是AI，不是QC。所以有个坑是，如果PQC比ECC死的还快呢？所以别学NIST，搞什么单押方案。搞不清就一律混合方案。 P-384和RSA-4096还能顶一阵，更别着急。 ssh 交换：mlkem768x25519-sha256 或 sntrup761x25519-sha512，需要OpenSSH 9.9。 认证：mldsa44-ed25519，最低需要OpenSSH 10.4，默认需要OpenSSH 10.6。Debian只有10.0。 验证：ssh -vv -S none -o BatchMode=yes server true 2&gt;&amp;1 | grep -E &#39;KEX algorithms:|kex: algorithm:&#39; 备注：mldsa44-ed25519的key有的时候不好往ssh-agent里丢，当然也可能是KeePassXC的错。 ssl 交换：TLS1.3的kex默认启用X25519MLKEM768。OpenSSL 3.5开始支持。 CA：OpenSSL 3.5已经支持ML-DSA。但是目前公有PKI体系里，没有供应商能实际跑通PQC证书。 建议：CA只能等。 二编：Chrome明年3.15开始拒绝P-256的CA。目前消息是叶子使用P-256还没事。我推荐升级。
+如果用certbot&#43;letsencrypt，用certbot renew --cert-name {domain} --key-type ecdsa --elliptic-curve secp384r1 --new-key --force-renewal来迁移。letsencrypt的CA是P-384的，但是叶子是P-256。更新后，全链条P-384。MTC起码要等明年了。 如果用acme.sh，加--keylength ec-384升级。 gpg 签署：目前只有RSA-4096可靠。 加密：换age。 tips：age的recipients可以写到gpg的notes里去。 age 加密：建议用yubikey，走fido2。需要插件。 recovery：建议mlkem768-x25519。需要1.3.0。 recipients：上下两行，上面两套的公钥一行一个。 用法：recipients加密，不需要私钥/fido2。平时走yubikey，很难复制私钥。yubikey损坏用冷备份的mlkem768-x25519。两套都抗QC。 例子：
 age-keygen -pq -o mlkem768-x25519.key age-keygen -y mlkem768-x25519.key &gt; recipients.txt age-plugin-fido2-hmac -pq -g &gt; fido-identity.txt awk &#39;/^# public key/ &amp;&amp; $NF ~ /^age1pq1/ {print $NF}&#39; fido-identity.txt &gt;&gt; recipients.txt age -R recipients.txt -o encrypted.age origin age -d -i fido-identity.txt -o restored encrypted.age wireguard 主要是给Peer节加PresharedKey。每个peer一个，通过wg genpsk生成。即便ECC被攻破，psk暂时还可保安全。彻底解决就要作者出手了，没那么快的。">
 
     <meta property="og:url" content="//blog.shell909090.org/blog/archives/2898/">
 	<meta property="og:site_name" content="Shell&#39;s Home">
 	<meta property="og:title" content="202612抗量子密码体系迁移指南">
-	<meta property="og:description" content="指导方针 一动不如一静。先等一等，让子弹飞一阵。万一只是搞个大新闻呢？ 先开交换，认证可以等一等。算法突破再急，全部公钥换一遍肯定是来得及的。交换不能等，不然可能被人先录再解。 现在最大威胁是AI，不是QC。所以有个坑是，如果PQC比ECC死的还快呢？所以别学NIST，搞什么单押方案。搞不清就一律混合方案。 P-384和RSA-4096还能顶一阵，更别着急。 ssh 交换：mlkem768x25519-sha256 或 sntrup761x25519-sha512，需要OpenSSH 9.9。 认证：mldsa44-ed25519，最低需要OpenSSH 10.4，默认需要OpenSSH 10.6。Debian只有10.0。 验证：ssh -vv -S none -o BatchMode=yes server true 2&gt;&amp;1 | grep -E &#39;KEX algorithms:|kex: algorithm:&#39; 备注：mldsa44-ed25519的key有的时候不好往ssh-agent里丢，当然也可能是KeePassXC的错。 ssl 交换：TLS1.3的kex默认启用X25519MLKEM768。OpenSSL 3.5开始支持。 CA：OpenSSL 3.5已经支持ML-DSA。但是目前公有PKI体系里，没有供应商能实际跑通PQC证书。 建议：CA只能等。 gpg 签署：目前只有RSA-4096可靠。 加密：换age。 tips：age的recipients可以写到gpg的notes里去。 age 加密：建议用yubikey，走fido2。需要插件。 recovery：建议mlkem768-x25519。需要1.3.0。 recipients：上下两行，上面两套的公钥一行一个。 用法：recipients加密，不需要私钥/fido2。平时走yubikey，很难复制私钥。yubikey损坏用冷备份的mlkem768-x25519。两套都抗QC。 例子：
+	<meta property="og:description" content="指导方针 一动不如一静。先等一等，让子弹飞一阵。万一只是搞个大新闻呢？ 先开交换，认证可以等一等。算法突破再急，全部公钥换一遍肯定是来得及的。交换不能等，不然可能被人先录再解。 现在最大威胁是AI，不是QC。所以有个坑是，如果PQC比ECC死的还快呢？所以别学NIST，搞什么单押方案。搞不清就一律混合方案。 P-384和RSA-4096还能顶一阵，更别着急。 ssh 交换：mlkem768x25519-sha256 或 sntrup761x25519-sha512，需要OpenSSH 9.9。 认证：mldsa44-ed25519，最低需要OpenSSH 10.4，默认需要OpenSSH 10.6。Debian只有10.0。 验证：ssh -vv -S none -o BatchMode=yes server true 2&gt;&amp;1 | grep -E &#39;KEX algorithms:|kex: algorithm:&#39; 备注：mldsa44-ed25519的key有的时候不好往ssh-agent里丢，当然也可能是KeePassXC的错。 ssl 交换：TLS1.3的kex默认启用X25519MLKEM768。OpenSSL 3.5开始支持。 CA：OpenSSL 3.5已经支持ML-DSA。但是目前公有PKI体系里，没有供应商能实际跑通PQC证书。 建议：CA只能等。 二编：Chrome明年3.15开始拒绝P-256的CA。目前消息是叶子使用P-256还没事。我推荐升级。
+如果用certbot&#43;letsencrypt，用certbot renew --cert-name {domain} --key-type ecdsa --elliptic-curve secp384r1 --new-key --force-renewal来迁移。letsencrypt的CA是P-384的，但是叶子是P-256。更新后，全链条P-384。MTC起码要等明年了。 如果用acme.sh，加--keylength ec-384升级。 gpg 签署：目前只有RSA-4096可靠。 加密：换age。 tips：age的recipients可以写到gpg的notes里去。 age 加密：建议用yubikey，走fido2。需要插件。 recovery：建议mlkem768-x25519。需要1.3.0。 recipients：上下两行，上面两套的公钥一行一个。 用法：recipients加密，不需要私钥/fido2。平时走yubikey，很难复制私钥。yubikey损坏用冷备份的mlkem768-x25519。两套都抗QC。 例子：
 age-keygen -pq -o mlkem768-x25519.key age-keygen -y mlkem768-x25519.key &gt; recipients.txt age-plugin-fido2-hmac -pq -g &gt; fido-identity.txt awk &#39;/^# public key/ &amp;&amp; $NF ~ /^age1pq1/ {print $NF}&#39; fido-identity.txt &gt;&gt; recipients.txt age -R recipients.txt -o encrypted.age origin age -d -i fido-identity.txt -o restored encrypted.age wireguard 主要是给Peer节加PresharedKey。每个peer一个，通过wg genpsk生成。即便ECC被攻破，psk暂时还可保安全。彻底解决就要作者出手了，没那么快的。">
 	<meta property="og:locale" content="en_us">
 	<meta property="og:type" content="article">
@@ -87,6 +89,11 @@ age-keygen -pq -o mlkem768-x25519.key age-keygen -y mlkem768-x25519.key &gt; rec
 <li>交换：TLS1.3的kex默认启用X25519MLKEM768。OpenSSL 3.5开始支持。</li>
 <li>CA：OpenSSL 3.5已经支持ML-DSA。但是目前公有PKI体系里，没有供应商能实际跑通PQC证书。</li>
 <li>建议：CA只能等。</li>
+</ul>
+<p>二编：Chrome明年3.15开始拒绝P-256的CA。目前消息是叶子使用P-256还没事。我推荐升级。</p>
+<ul>
+<li>如果用certbot+letsencrypt，用<code>certbot renew --cert-name {domain} --key-type ecdsa --elliptic-curve secp384r1 --new-key --force-renewal</code>来迁移。letsencrypt的CA是P-384的，但是叶子是P-256。更新后，全链条P-384。MTC起码要等明年了。</li>
+<li>如果用acme.sh，加<code>--keylength ec-384</code>升级。</li>
 </ul>
 <h1 id="gpg">gpg</h1>
 <ul>

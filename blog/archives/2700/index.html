@@ -4,7 +4,7 @@
     <title>上下文切换测试总结报告 // Shell&#39;s Home</title>
     <link rel="shortcut icon" href="/favicon.ico" />
     <meta charset="utf-8" />
-    <meta name="generator" content="Hugo 0.170.1">
+    <meta name="generator" content="Hugo 0.171.1">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="Shell Xu" />
     <meta name="description" content="" />
@@ -219,7 +219,7 @@ switch(有趣的是，这个取决于fork后是优先执行子进程还是父进
 <p>解读数据可以看到，thread模式的开销为9530ns(已经降到纳秒级了)，CPU将为8340ns，精确级别在20ns级别。粗略换算一下每次create的开销大约是30k个时钟周期。简单对比可以看出，thread模式比fork模式大约快了5倍。</p>
 <h2 id="纯线程切换开销">纯线程切换开销</h2>
 <p>使用<a href="https://github.com/shell909090/context/blob/master/t_yield.c">t_yield.c</a>程序研究线程切换开销。具体过程单独整理了一个文件，下面只贴出结论：</p>
-<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/t_yield.png" alt="t_yield.png"></p>
+<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/t_yield.png" alt="t\_yield.png"></p>
 <p>首先注意到一点，受内核陷入开销的影响，这里所有数据都需要扣除50ns。因此图像需要向下移动50ns的距离。</p>
 <p>基本可以看到，随着上下文数的增加，每次调度开销是随之增加的。而且两者近似的呈一条直线(虽然看起来比较扭曲)。这证明调度复杂度为O(logm)的推论基本是正确的。</p>
 <p>另外，在1-2线程时性能特别优秀。这可能是线程数小于核数，导致大部分情况下根本未执行调度。对此作出的一点推论是。很多时候，我们为了充分利用CPU会作出worker
@@ -256,7 +256,7 @@ switch(有趣的是，这个取决于fork后是优先执行子进程还是父进
 <h2 id="lock切换开销">lock切换开销</h2>
 <p>使用<a href="https://github.com/shell909090/context/blob/master/t_lock.c">t_lock.c</a>来研究pthread
 mutex的性能。</p>
-<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/t_lock.png" alt="t_lock.png"></p>
+<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/t_lock.png" alt="t\_lock.png"></p>
 <p>可以看到，mutex几乎不随着并发数的上升而上升。难道是我们的推论有误？</p>
 <p>我详细的看了下源码。在glibc中，使用的是futex而非mutex实现的锁。前者会把系统置于TASK_UNINTERRUPTIBLE而后者会置于TASK_INTERRUPTIBLE。在ps中一望便知。而TASK_INTERRUPTIBLE是未就绪状态，并不在调度范围内。因此，仅仅在某个上下文执行了unlock后，未进入lock时的短暂时间内，系统有两个可调度上下文。在进入lock后，系统又变为一个可调度上下文。因此，系统在大多数时候都在1-2个可调度上下文间浮动。</p>
 <p>而且请注意，这里还是换出-换入两次(所有锁类代码都是这样)。</p>
@@ -288,7 +288,7 @@ from需要在python3下执行，从数据上看，python3下执行循环加的�
 <p>而yield from比yield更慢，这完全可以理解。在python2中，yield
 from需要用for来表达，这样的结果一个是难看，一个也未必快过yield from。</p>
 <p>下面我们想要知道一下，随着yield的深度增加，速度是否减慢。用同一个程序里的test_all代码进行了简单的测试后，结果如下：</p>
-<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/py_yield_from.png" alt="py_yield_from.png"></p>
+<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/py_yield_from.png" alt="py\_yield\_from.png"></p>
 <p>结论是，随着递归深度的增加，yield
 from的上下文切换速度是会减慢的。两者呈明显的线性关系。</p>
 <h1 id="golang性能测试">golang性能测试</h1>
@@ -309,15 +309,15 @@ from的上下文切换速度是会减慢的。两者呈明显的线性关系。<
 <p>大致结果为创建开销568ns，大约是线程创建开销的1/20。注意代码没有保证goroutine执行完毕，所以可能会有一定误差。</p>
 <h2 id="调度开销">调度开销</h2>
 <p>我们使用<a href="https://github.com/shell909090/context/blob/master/g_sched.go">g_sched.go</a>来研究golang的调度。</p>
-<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/g_sched.png" alt="g_sched.png"></p>
+<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/g_sched.png" alt="g\_sched.png"></p>
 <p>可以看到，在很大范围内，延迟虽然随着并发升高而升高，但是升高的幅度并不大。即使是16K这个级别的并发，也只有250ns左右的延迟而已。</p>
 <h2 id="chan开销">chan开销</h2>
 <p>我们使用<a href="https://github.com/shell909090/context/blob/master/g_chan.go">g_chan.go</a>来研究chan上的调度。</p>
-<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/g_chan.png" alt="g_chan.png"></p>
+<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/g_chan.png" alt="g\_chan.png"></p>
 <p>可以看到，chan的性能更加优秀，而且不随着并发的增长而增长，在所有的范围内基本都是60-70ns。这主要是因为chan并不需要“调度”，而只需要上下文切换。所以这个切换是非公平的。chan唤醒上下文的顺序并不一定按照在chan上阻塞的顺序。</p>
 <h2 id="lock开销">lock开销</h2>
 <p>我们使用<a href="https://github.com/shell909090/context/blob/master/g_lock.go">g_lock.go</a>来研究chan上的调度。</p>
-<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/g_lock.png" alt="g_lock.png"></p>
+<p><img src="https://raw.githubusercontent.com/shell909090/slides/master/context/g_lock.png" alt="g\_lock.png"></p>
 <p>让我颇为困惑的是，lock的性能居然比chan更优秀。在初始阶段都是30ns多点，在256并发上下遇到了剧烈的波动，以上就减少到了20ns。原理上说，lock同样也是不做出顺序假定，无调度的。但是这并不能说明为什么chan比lock性能更差。也许是chan内部做了一些额外工作。而且这些工作应当和并发无关，也就是局部(local)工作。</p>
 <h1 id="c语言上下文调度">C语言上下文调度</h1>
 <h2 id="setjmplongjmp测试">setjmp/longjmp测试</h2>

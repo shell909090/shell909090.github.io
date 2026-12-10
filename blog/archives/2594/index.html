@@ -4,7 +4,7 @@
     <title>系统内存有富裕但是syslog中持续报告内存耗尽 // Shell&#39;s Home</title>
     <link rel="shortcut icon" href="/favicon.ico" />
     <meta charset="utf-8" />
-    <meta name="generator" content="Hugo 0.170.1">
+    <meta name="generator" content="Hugo 0.171.1">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="author" content="Shell Xu" />
     <meta name="description" content="" />
@@ -266,14 +266,14 @@ Mar 11 14:45:34 nb81 kernel: [7352493.576108] 5736141 pages non-shared
 <h1 id="内核源码">内核源码</h1>
 <p>参阅lxr的结果。堆栈如下所列：</p>
 <ul>
-<li><a href="http://lxr.linux.no/#linux+v3.5/drivers/net/ethernet/broadcom/tg3.c#L6843">tg3_start_xmit</a></li>
-<li><a href="http://lxr.linux.no/#linux+v3.5/drivers/net/ethernet/broadcom/tg3.c#L6743">tigon3_dma_hwbug_workaround</a></li>
-<li><a href="http://lxr.linux.no/#linux+v3.5/net/core/skbuff.c#L859">skb_copy</a></li>
-<li><a href="http://lxr.linux.no/#linux+v3.5/net/core/skbuff.c#L169">_alloc_skb</a></li>
-<li><a href="http://lxr.linux.no/#linux+v3.5/mm/slub.c#L3365">kmalloc_large_node</a></li>
-<li><a href="http://lxr.linux.no/#linux+v3.5/mm/page_alloc.c#L2474">_alloc_pages_nodemask</a></li>
-<li><a href="http://lxr.linux.no/#linux+v3.5/mm/page_alloc.c#L2278">__alloc_pages_slowpath</a></li>
-<li><a href="http://lxr.linux.no/#linux+v3.5/mm/page_alloc.c#L1923">warn_alloc_failed</a></li>
+<li><a href="http://lxr.linux.no/#linux&#43;v3.5/drivers/net/ethernet/broadcom/tg3.c%23L6843">tg3_start_xmit</a></li>
+<li><a href="http://lxr.linux.no/#linux&#43;v3.5/drivers/net/ethernet/broadcom/tg3.c%23L6743">tigon3_dma_hwbug_workaround</a></li>
+<li><a href="http://lxr.linux.no/#linux&#43;v3.5/net/core/skbuff.c%23L859">skb_copy</a></li>
+<li><a href="http://lxr.linux.no/#linux&#43;v3.5/net/core/skbuff.c%23L169">_alloc_skb</a></li>
+<li><a href="http://lxr.linux.no/#linux&#43;v3.5/mm/slub.c%23L3365">kmalloc_large_node</a></li>
+<li><a href="http://lxr.linux.no/#linux&#43;v3.5/mm/page_alloc.c%23L2474">_alloc_pages_nodemask</a></li>
+<li><a href="http://lxr.linux.no/#linux&#43;v3.5/mm/page_alloc.c%23L2278">__alloc_pages_slowpath</a></li>
+<li><a href="http://lxr.linux.no/#linux&#43;v3.5/mm/page_alloc.c%23L1923">warn_alloc_failed</a></li>
 </ul>
 <p>这个问题发生在<code>tigon3_dma_hwbug_workaround</code>中，以下调用使用的是GFP_ATOMIC。</p>
 <pre><code>new_skb = skb_copy(skb, GFP_ATOMIC);
